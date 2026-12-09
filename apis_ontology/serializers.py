@@ -168,6 +168,10 @@ class PersonCidocSerializer(E21_PersonCidocSerializer):
     def to_representation(self, instance):
         instance = normalize_empty_attributes(instance)
         g = super().to_representation(instance)
+        if instance.surname and instance.forename:
+            label = Literal(f"{instance.surname}, {instance.forename}")
+            g.set((self.instance_uri, RDFS.label, label))
+            g.set((self.appellation_uri, RDFS.label, label))
         g = add_gender(g, self.instance_uri, instance.gender)
         birth_event = None
         if instance.start_date_sort or (
