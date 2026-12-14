@@ -228,6 +228,7 @@ class Person(
     RDFExport,
     Entity,
 ):
+    _default_search_fields = ["forename", "surname"]
     date_of_birth = None
     date_of_death = None
     GENDER_CHOICES = (
