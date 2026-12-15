@@ -15,27 +15,6 @@ from apis_ontology.models import (
     WurdeGeborenIn,
 )
 
-PFP = Namespace("https://pfp-schema.acdh.oeaw.ac.at/#")
-PFPG = Namespace("https://pfp-schema.acdh.oeaw.ac.at/types/gender/#")
-# Person.GENDER_CHOICES -> values allowed by pfp-shapes GenderPropertyShape
-GENDER_MAP = {
-    "female": PFPG.female,
-    "male": PFPG.male,
-    "third gender": PFPG["non-binary"],
-}
-
-
-def add_gender(g: Graph, person_uri: URIRef, gender: str | None) -> Graph:
-    """Model gender as `pfp:has_gender <pfpg:...>` as required by pfp-shapes."""
-    # remove when issue #2664 is resolved in core
-    for gender_type in list(g.objects(person_uri, RDF.type)):
-        if str(gender_type).startswith(str(PFPG)):
-            g.remove((person_uri, RDF.type, gender_type))
-    if gender in GENDER_MAP:
-        g.namespace_manager.bind("pfp", PFP, replace=True)
-        g.add((person_uri, PFP.has_gender, GENDER_MAP[gender]))
-    return g
-
 
 def normalize_empty_attributes(instance):
     """
@@ -172,7 +151,6 @@ class PersonCidocSerializer(E21_PersonCidocSerializer):
             label = Literal(f"{instance.surname}, {instance.forename}")
             g.set((self.instance_uri, RDFS.label, label))
             g.set((self.appellation_uri, RDFS.label, label))
-        g = add_gender(g, self.instance_uri, instance.gender)
         birth_event = None
         if instance.start_date_sort or (
             instance.start_date_from and instance.start_date_to
