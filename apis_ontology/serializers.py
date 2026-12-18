@@ -1,9 +1,9 @@
 from typing import Any
 
+from apis_acdhch_default_settings.serializers import E21_PersonPfpSerializer
 from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.namespace import RDF, RDFS, XSD
 
-from apis_core.entities.serializers import E21_PersonCidocSerializer
 from apis_core.generic.serializers import GenericModelCidocSerializer
 from apis_core.generic.utils.rdf_namespace import ATTRIBUTES, CRM
 from apis_core.relations.utils import relation_content_types
@@ -80,7 +80,7 @@ def add_time_spans(g: Graph, ts_node: URIRef, instance: Any, field: str) -> Grap
     return g
 
 
-class PersonCidocSerializer(E21_PersonCidocSerializer):
+class PersonPfpSerializer(E21_PersonPfpSerializer):
     def add_life_event_place(self, g, instance, event_type, event_uri):
         if event_type not in ["birth", "death"]:
             raise ValueError("event_type must be one of birth or death")
