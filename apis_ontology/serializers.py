@@ -15,6 +15,7 @@ from apis_ontology.models import (
     WurdeGeborenIn,
 )
 
+PFP = Namespace("https://pfp-schema.acdh.oeaw.ac.at/#")
 
 
 def add_time_spans(g: Graph, ts_node: URIRef, instance: Any, field: str) -> Graph:
@@ -133,6 +134,11 @@ class PersonPfpSerializer(E21_PersonPfpSerializer):
             label = Literal(f"{instance.surname}, {instance.forename}")
             g.set((self.instance_uri, RDFS.label, label))
             g.set((self.appellation_uri, RDFS.label, label))
+        info_text = "\n".join(
+            filter(None, [instance.oebl_kurzinfo, instance.oebl_haupttext])
+        )
+        if info_text:
+            g.add((self.instance_uri, PFP.has_info_text, Literal(info_text, lang="de")))
         birth_event = None
         if instance.start_date_sort or (
             instance.start_date_from and instance.start_date_to
