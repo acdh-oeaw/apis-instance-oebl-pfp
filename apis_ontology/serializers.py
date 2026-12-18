@@ -16,23 +16,6 @@ from apis_ontology.models import (
 )
 
 
-def normalize_empty_attributes(instance):
-    """
-    Normalize empty string attributes of a Django model instance to None.
-    Only processes actual model fields, not methods or private attributes.
-
-    Args:
-        instance: Django model instance
-
-    Returns:
-        The modified instance with empty strings converted to None
-    """
-    for field in instance._meta.fields:
-        value = getattr(instance, field.name, None)
-        if isinstance(value, str) and not value:
-            setattr(instance, field.name, None)
-    return instance
-
 
 def add_time_spans(g: Graph, ts_node: URIRef, instance: Any, field: str) -> Graph:
     """Add time span information to an RDF graph.
@@ -145,7 +128,6 @@ class PersonCidocSerializer(E21_PersonCidocSerializer):
         return g
 
     def to_representation(self, instance):
-        instance = normalize_empty_attributes(instance)
         g = super().to_representation(instance)
         if instance.surname and instance.forename:
             label = Literal(f"{instance.surname}, {instance.forename}")
@@ -181,7 +163,6 @@ class PersonCidocSerializer(E21_PersonCidocSerializer):
 
 class PersonInstitutionCidocBaseSerializer(GenericModelCidocSerializer):
     def to_representation(self, instance):
-        instance = normalize_empty_attributes(instance)
         g = super().to_representation(instance)
 
         person = (
